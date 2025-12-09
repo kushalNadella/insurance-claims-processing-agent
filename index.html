@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Insurance Claims Processing Agent (Lite)</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #111827;
+      --text-soft: #6b7280;
+      --error: #b91c1c;
+      --warn: #d97706;
+      --success: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    h1 { margin: 0 0 4px 0; color: var(--primary); }
+    .subtitle { margin: 0 0 16px 0; color: var(--text-soft); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+    }
+    .section-title {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+    }
+    .form-group { margin-bottom: 8px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 13px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+    }
+    textarea { resize: vertical; min-height: 60px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    button {
+      padding: 8px 12px;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      margin-right: 6px;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .status-APPROVED { background: #dcfce7; color: #166534; }
+    .status-REJECTED { background: #fee2e2; color: #991b1b; }
+    .status-PENDING { background: #fef3c7; color: #92400e; }
+
+    .workflow-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .detail {
+      background: #f3f4f6;
+      border-radius: 4px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .detail-label {
+      font-size: 11px;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .detail-value { font-weight: 600; }
+
+    ul { padding-left: 18px; margin: 4px 0; }
+    li { font-size: 13px; margin-bottom: 2px; }
+
+    .explanation {
+      background: #eff6ff;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Insurance Claims Processing Agent</h1>
+  <p class="subtitle">Autonomous FNOL (First Notice of Loss) processing – Lite version</p>
+
+  <div class="layout">
+    <!-- LEFT: INPUT FORM -->
+    <div class="card">
+      <h2 class="section-title">Claim Input</h2>
+
+      <h3 style="margin:6px 0;">Policy Information</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Policy Number</label>
+          <input id="policyNumber" value="POL-2024-567890">
+        </div>
+        <div class="form-group">
+          <label>Policyholder Name</label>
+          <input id="policyholderName" value="John Smith">
+        </div>
+        <div class="form-group">
+          <label>Effective Date</label>
+          <input id="effectiveDate" type="date" value="2023-01-15">
+        </div>
+        <div class="form-group">
+          <label>Expiry Date</label>
+          <input id="expiryDate" type="date" value="2025-12-31">
+        </div>
+      </div>
+
+      <h3 style="margin:10px 0 4px;">Incident Information</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Incident Date</label>
+          <input id="incidentDate" type="date" value="2025-12-01">
+        </div>
+        <div class="form-group">
+          <label>Incident Time</label>
+          <input id="incidentTime" type="time" value="14:30">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input id="incidentLocation" value="Highway 101, San Francisco, CA">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="incidentDescription">Multi-vehicle collision. Vehicle struck from behind while stationary.</textarea>
+      </div>
+
+      <h3 style="margin:10px 0 4px;">Involved Parties</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Claimant Name</label>
+          <input id="claimantName" value="John Smith">
+        </div>
+        <div class="form-group">
+          <label>Third Parties</label>
+          <input id="thirdParties" value="Vehicle 2 (Unknown driver)">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Phone</label>
+          <input id="contactPhone" value="415-555-0123">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input id="contactEmail" value="john.smith@email.com">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Address</label>
+        <input id="contactAddress" value="123 Main Street, San Francisco, CA">
+      </div>
+
+      <h3 style="margin:10px 0 4px;">Asset & Claim</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Asset Type</label>
+          <input id="assetType" value="2022 Honda Civic">
+        </div>
+        <div class="form-group">
+          <label>Asset ID / VIN</label>
+          <input id="assetId" value="12345ABC678901DEF">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Claim Amount</label>
+          <input id="claimAmount" type="number" value="8500">
+        </div>
+        <div class="form-group">
+          <label>Claim Type</label>
+          <select id="claimType">
+            <option value="auto" selected>Auto</option>
+            <option value="health">Health</option>
+            <option value="property">Property</option>
+            <option value="life">Life</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Claim ID</label>
+          <input id="claimId" value="CLM-2025-001234">
+        </div>
+        <div class="form-group">
+          <label>Attachments (comma separated)</label>
+          <input id="attachments" value="Police Report, Medical Bills, Repair Estimate, Scene Photos">
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <button class="btn-primary" onclick="runProcessor()">Process Claim</button>
+        <button class="btn-secondary" onclick="resetForm()">Reset</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: RESULTS -->
+    <div class="card">
+      <h2 class="section-title">Processing Results</h2>
+      <div id="resultsArea">
+        <p style="color:var(--text-soft);font-size:13px;">
+          Fill in the form and click <strong>Process Claim</strong> to see decision, workflow, validation issues, and explanation.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getFormData() {
+      const get = id => document.getElementById(id).value.trim();
+      const attachStr = get("attachments");
+      const attachments = attachStr ? attachStr.split(",").map(s => s.trim()).filter(Boolean) : [];
+      return {
+        policyNumber: get("policyNumber"),
+        policyholderName: get("policyholderName"),
+        effectiveDate: get("effectiveDate"),
+        expiryDate: get("expiryDate"),
+        incidentDate: get("incidentDate"),
+        incidentTime: get("incidentTime"),
+        incidentLocation: get("incidentLocation"),
+        incidentDescription: get("incidentDescription"),
+        claimantName: get("claimantName"),
+        thirdParties: get("thirdParties"),
+        contactPhone: get("contactPhone"),
+        contactEmail: get("contactEmail"),
+        contactAddress: get("contactAddress"),
+        assetType: get("assetType"),
+        assetId: get("assetId"),
+        claimAmount: parseFloat(get("claimAmount")) || 0,
+        claimType: get("claimType"),
+        claimId: get("claimId"),
+        attachments,
+        documentCount: attachments.length
+      };
+    }
+
+    function validateData(d) {
+      const issues = [];
+      const critical = [
+        ["claimId", "Claim ID"],
+        ["claimType", "Claim Type"],
+        ["policyNumber", "Policy Number"],
+        ["policyholderName", "Policyholder Name"],
+        ["incidentDate", "Incident Date"],
+        ["claimantName", "Claimant Name"]
+      ];
+      critical.forEach(([k, label]) => {
+        if (!d[k]) issues.push("❌ Missing " + label);
+      });
+
+      if (!d.effectiveDate) issues.push("⚠️ Missing Policy Effective Date");
+      if (!d.expiryDate) issues.push("⚠️ Missing Policy Expiry Date");
+      if (!d.incidentLocation) issues.push("⚠️ Missing Incident Location");
+      if (!d.incidentTime) issues.push("⚠️ Missing Incident Time");
+      if (!d.assetType) issues.push("⚠️ Missing Asset Type");
+      if (!d.assetId) issues.push("⚠️ Missing Asset ID/VIN");
+
+      if (d.claimAmount <= 0) issues.push("❌ Invalid Claim Amount");
+      if (d.documentCount === 0) issues.push("❌ No Supporting Documents");
+
+      if (!d.contactPhone && !d.contactEmail)
+        issues.push("⚠️ No contact information (phone/email)");
+
+      if (d.effectiveDate && d.expiryDate) {
+        try {
+          const eff = new Date(d.effectiveDate);
+          const exp = new Date(d.expiryDate);
+          if (exp <= eff) issues.push("❌ Policy expiry date before effective date");
+        } catch (e) { /* ignore */ }
+      }
+
+      if (d.incidentDate) {
+        try {
+          const inc = new Date(d.incidentDate);
+          const today = new Date();
+          const days = Math.round((today - inc) / (1000 * 60 * 60 * 24));
+          if (days < 0) issues.push("❌ Incident date in the future - invalid");
+          else if (days > 30) issues.push("⚠️ Late reporting: " + days + " days after incident");
+          else if (days <= 7) issues.push("✅ Recent incident: " + days + " days old");
+        } catch (e) {
+          issues.push("❌ Invalid incident date format");
+        }
+      }
+
+      const isValid = !issues.some(m => m.startsWith("❌"));
+      return { isValid, issues };
+    }
+
+    function detectFraud(d) {
+      const flags = [];
+      const text = (d.incidentDescription + " " + d.incidentLocation).toLowerCase();
+      ["fraud", "staged", "inconsistent", "suspicious", "false", "fake"].forEach(kw => {
+        if (text.includes(kw)) flags.push("Suspicious keyword: '" + kw + "'");
+      });
+
+      const limits = { auto: 50000, health: 100000, property: 500000, life: 1000000 };
+      const limit = limits[d.claimType] || 50000;
+      if (d.claimAmount > 0.95 * limit)
+        flags.push("Claim near policy limit");
+
+      if (d.claimantName && d.policyholderName &&
+          d.claimantName.toLowerCase() !== d.policyholderName.toLowerCase())
+        flags.push("Claimant differs from policyholder");
+
+      return { suspicious: flags.length > 0, flags: flags.length ? flags : ["No fraud indicators"] };
+    }
+
+    function classifyWorkflow(amount, hasFraud) {
+      if (hasFraud) return "INVESTIGATION_FLAG";
+      if (amount < 2500) return "FAST_TRACK";
+      if (amount < 10000) return "STANDARD";
+      return "MANUAL_REVIEW";
+    }
+
+    function predictApproval(d) {
+      let score = 100;
+      const factors = [];
+      const limits = { auto: 50000, health: 100000, property: 500000, life: 1000000 };
+      const limit = limits[d.claimType] || 50000;
+
+      if (d.claimAmount > limit) {
+        score -= 60; factors.push("🔴 Exceeds claim limit ($" + limit + ")");
+      } else if (d.claimAmount > 0.75 * limit) {
+        score -= 15; factors.push("🟡 High claim relative to limit");
+      } else if (d.claimAmount > 0) {
+        score += 10; factors.push("✅ Amount within reasonable range");
+      }
+
+      if (d.documentCount >= 4) {
+        score += 25; factors.push("✅ Comprehensive documentation (" + d.documentCount + " docs)");
+      } else if (d.documentCount === 3) {
+        score += 15; factors.push("✅ Good documentation (3 docs)");
+      } else if (d.documentCount === 2) {
+        score += 5; factors.push("🟡 Minimal documentation (2 docs)");
+      } else if (d.documentCount === 0) {
+        score -= 20; factors.push("🔴 Missing supporting documents");
+      }
+
+      if (d.incidentDate) {
+        try {
+          const inc = new Date(d.incidentDate);
+          const days = Math.round((new Date() - inc) / (1000 * 60 * 60 * 24));
+          if (days < 7) { score += 20; factors.push("✅ Recent incident (" + days + " days)"); }
+          else if (days < 30) { score += 10; factors.push("✅ Timely report (" + days + " days)"); }
+          else if (days < 60) { score -= 5; factors.push("🟡 Slightly delayed (" + days + " days)"); }
+          else { score -= 15; factors.push("🔴 Very delayed (" + days + " days)"); }
+        } catch (e) {
+          score -= 10; factors.push("🔴 Invalid incident date");
+        }
+      }
+
+      if (d.policyNumber && d.policyNumber.startsWith("POL")) {
+        score += 10; factors.push("✅ Valid policy format");
+      }
+      if (d.contactPhone || d.contactEmail) {
+        score += 5; factors.push("✅ Contact information provided");
+      }
+
+      const keys = [d.policyNumber, d.policyholderName, d.incidentDate, d.claimType, d.assetType];
+      if (keys.every(Boolean)) {
+        score += 10; factors.push("✅ All mandatory fields provided");
+      }
+
+      score = Math.max(0, Math.min(100, score));
+      let decision = "PENDING";
+      let detail = "Requires additional review or documentation";
+      if (score >= 75) { decision = "APPROVED"; detail = "Meets all approval criteria"; }
+      else if (score < 50) { decision = "REJECTED"; detail = "Fails key validation criteria"; }
+
+      return { score, decision, detail, factors };
+    }
+
+    function routingExplanation(route, amount) {
+      if (route === "FAST_TRACK")
+        return "Amount $" + amount.toFixed(2) + " is below $2,500 threshold. Eligible for fast-track.";
+      if (route === "STANDARD")
+        return "Amount $" + amount.toFixed(2) + " falls in standard review range ($2,500–$10,000).";
+      if (route === "MANUAL_REVIEW")
+        return "Amount $" + amount.toFixed(2) + " exceeds $10,000 threshold. Requires manual review.";
+      return "Potential fraud indicators detected. Route to investigation team.";
+    }
+
+    function nextSteps(route, decision) {
+      if (decision === "APPROVED")
+        return ["✅ Approve claim", "💰 Process payment", "📧 Notify claimant"];
+      if (decision === "REJECTED")
+        return ["❌ Reject claim with documented reason", "📧 Send rejection letter", "⚖️ Inform about appeal process"];
+      const steps = ["🔄 Assign claim to specialist", "📧 Request additional documents from claimant"];
+      if (route === "INVESTIGATION_FLAG") steps.push("🚨 Start fraud investigation workflow");
+      steps.push("📅 Schedule follow-up date");
+      return steps;
+    }
+
+    function runProcessor() {
+      const d = getFormData();
+      const validation = validateData(d);
+      const fraud = detectFraud(d);
+      const route = classifyWorkflow(d.claimAmount, fraud.suspicious);
+      const pred = predictApproval(d);
+      const routeExplain = routingExplanation(route, d.claimAmount);
+      const steps = nextSteps(route, pred.decision);
+
+      const results = document.getElementById("resultsArea");
+      results.innerHTML =
+        '<div class="card" style="margin:-8px -8px 8px -8px; box-shadow:none;">' +
+          '<h3 style="margin:0 0 4px 0;">Decision & Workflow</h3>' +
+          '<p style="margin:2px 0;">' +
+            "<strong>Status:</strong> " + pred.decision +
+            ' <span class="status-badge status-' + pred.decision + '">' + pred.decision + "</span>" +
+          "</p>" +
+          '<p style="margin:2px 0;"><strong>Score:</strong> ' + pred.score + "% \u2013 " + pred.detail + "</p>" +
+          '<p style="margin:4px 0;">' +
+            "<strong>Route:</strong> " + route +
+            ' <span class="workflow-pill">' + route + "</span><br>" +
+            '<span style="font-size:12px;color:var(--text-soft);">' + routeExplain + "</span>" +
+          "</p>" +
+        "</div>" +
+
+        '<div class="detail-grid">' +
+          '<div class="detail">' +
+            '<div class="detail-label">Policy</div>' +
+            '<div class="detail-value">' + d.policyNumber + " \u00b7 " + d.policyholderName + "</div>" +
+          "</div>" +
+          '<div class="detail">' +
+            '<div class="detail-label">Incident</div>' +
+            '<div class="detail-value">' + d.incidentDate + " " + (d.incidentTime || "") + "</div>" +
+          "</div>" +
+          '<div class="detail">' +
+            '<div class="detail-label">Claim</div>' +
+            '<div class="detail-value">' + d.claimId + " \u00b7 " + d.claimType.toUpperCase() + "</div>" +
+          "</div>" +
+          '<div class="detail">' +
+            '<div class="detail-label">Amount</div>' +
+            '<div class="detail-value">$' + d.claimAmount.toLocaleString() + "</div>" +
+          "</div>" +
+          '<div class="detail">' +
+            '<div class="detail-label">Asset</div>' +
+            '<div class="detail-value">' + (d.assetType || "N/A") + "</div>" +
+          "</div>" +
+          '<div class="detail">' +
+            '<div class="detail-label">Documents</div>' +
+            '<div class="detail-value">' + d.documentCount + " file(s)</div>" +
+          "</div>" +
+        "</div>" +
+
+        "<h3 style=\"margin:10px 0 4px;\">Validation</h3>" +
+        "<ul>" + (validation.issues.length ?
+          validation.issues.map(i => "<li>" + i + "</li>").join("") :
+          "<li>✅ All checks passed</li>") + "</ul>" +
+
+        "<h3 style=\"margin:10px 0 4px;\">Fraud Checks</h3>" +
+        "<ul>" + fraud.flags.map(f => "<li>" + f + "</li>").join("") + "</ul>" +
+
+        "<h3 style=\"margin:10px 0 4px;\">Scoring Factors</h3>" +
+        "<ul>" + (pred.factors.length ?
+          pred.factors.map(f => "<li>" + f + "</li>").join("") :
+          "<li>No adjustments</li>") + "</ul>" +
+
+        "<h3 style=\"margin:10px 0 4px;\">Next Steps</h3>" +
+        "<ul>" + steps.map(s => "<li>" + s + "</li>").join("") + "</ul>" +
+
+        '<div class="explanation">' +
+          "<strong>How this works:</strong><br>" +
+          "1) Extract policy, incident, parties, asset, and claim fields from the form.<br>" +
+          "2) Validate for missing or inconsistent data.<br>" +
+          "3) Run simple fraud checks (keywords, near-limit, name mismatch).<br>" +
+          "4) Route by claim amount (plus investigation override).<br>" +
+          "5) Score from 0–100 based on amount, documents, timeline, policy, contact, completeness.<br>" +
+          "6) Convert score to APPROVED / PENDING / REJECTED and show clear reasoning." +
+        "</div>";
+    }
+
+    function resetForm() {
+      location.reload();
+    }
+
+    window.addEventListener("load", runProcessor);
+  </script>
+</body>
+</html>
